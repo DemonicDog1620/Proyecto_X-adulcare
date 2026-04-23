@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdultCare Elite</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="glass-theme">
+
+    <div class="background-orbs">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Barra de Navegación Flotante -->
+    <nav class="glass-nav">
+        <div class="logo">
+            <i class="fa-solid fa-leaf"></i> <span>AdultCare Elite</span>
+        </div>
+        <div class="nav-links">
+            <button class="nav-btn active" onclick="switchTab('horario-tab', this)">
+                <i class="fa-solid fa-clock"></i> <span>Mi Cronograma</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('pastillas-tab', this)">
+                <i class="fa-solid fa-capsules color-medicamento" style="font-size: 1.3rem;"></i> <span>Medicamentos</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('citas-tab', this)">
+                <i class="fa-solid fa-calendar-days color-agenda" style="font-size: 1.3rem;"></i> <span>Agenda</span>
+            </button>
+            <button class="nav-btn" onclick="switchTab('sos-tab', this)">
+                <i class="fa-solid fa-phone-volume color-contacto" style="font-size: 1.3rem;"></i> <span>S.O.S Red</span>
+            </button>
+            <button class="nav-btn logout-btn" title="Cerrar Sesión" onclick="cerrarSesion()">
+                <i class="fa-solid fa-right-from-bracket"></i> <span>Salir</span>
+            </button>
+            <div id="user-avatar" class="user-avatar" title="Cuenta actual"></div>
+        </div>
+    </nav>
+
+    <main class="dashboard-wrapper">
+
+        <!-- PESTAÑA 0: MI CRONOGRAMA / HORARIO (NUEVA) -->
+        <section id="horario-tab" class="glass-card tab-content active">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; gap: 15px;">
+                <div>
+                    <h2><i class="fa-regular fa-clock"></i> Mi Cronograma de Hoy</h2>
+                    <p>Resumen unificado de sus próximos medicamentos y citas médicas.</p>
+                </div>
+                <button class="btn-clear-all" title="Limpiar todos los registros personales">
+                    <i class="fa-solid fa-broom"></i> Limpiar Todo
+                </button>
+            </div>
+
+            <!-- Aquí se inyectará la línea de tiempo cronológica dinámica -->
+            <div class="timeline-container" id="horario-timeline">
+                <p style="text-align:center; color:var(--text-muted)">Cargando sus actividades...</p>
+            </div>
+        </section>
+
+        <!-- PESTAÑA 1: MEDICAMENTOS -->
+        <section id="pastillas-tab" class="glass-card tab-content">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-capsules color-medicamento"></i> Farmacia Personal</h2>
+                <p>Controle su inventario y dosificación clínica.</p>
+            </div>
+
+            <form id="form-pastilla" class="glass-form">
+                <div class="input-row">
+                    <div class="input-box">
+                        <label>Nombre del Fármaco</label>
+                        <input type="text" id="nombre" placeholder="Ej. Losartán" required>
+                    </div>
+                    <div class="input-box">
+                        <label>Dosis / mg</label>
+                        <input type="text" id="dosis" placeholder="Ej. 50mg" required>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-box">
+                        <label>Inventario (Caja)</label>
+                        <input type="number" id="cantidad" placeholder="30" required>
+                    </div>
+                    <div class="input-box">
+                        <label>Horario</label>
+                        <input type="time" id="hora" required>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-box" style="flex: 70%;">
+                        <label>Indicaciones Adicionales</label>
+                        <input type="text" id="especificaciones" placeholder="Ej. Tomar en ayunas...">
+                    </div>
+                    <div class="input-box" style="flex: 30%;">
+                        <label>Días de Tratam.</label>
+                        <input type="number" id="dias" min="1" value="1" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Registrar Tratamiento</button>
+            </form>
+
+            <ul id="lista-pastillas" class="item-list"></ul>
+        </section>
+
+
+        <!-- PESTAÑA 2: AGENDA MÉDICA -->
+        <section id="citas-tab" class="glass-card tab-content">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-calendar-days color-agenda"></i> Citas Médicas</h2>
+                <p>Planifique sus visitas hospitalarias.</p>
+            </div>
+
+            <form id="form-cita" class="glass-form">
+                <div class="input-row">
+                    <div class="input-box">
+                        <label>Profesional</label>
+                        <input type="text" id="doctor" placeholder="Dr. Gómez..." required>
+                    </div>
+                    <div class="input-box">
+                        <label>Especialidad</label>
+                        <input type="text" id="especialidad" placeholder="Geriatría..." required>
+                    </div>
+                </div>
+                <div class="input-row">
+                    <div class="input-box">
+                        <label>Fecha y Hora</label>
+                        <input type="datetime-local" id="fecha_hora_cita" required>
+                    </div>
+                    <div class="input-box">
+                        <label>Institución</label>
+                        <input type="text" id="lugar" placeholder="Hospital Central..." required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Agendar Cita</button>
+            </form>
+
+            <ul id="lista-citas" class="item-list"></ul>
+        </section>
+
+
+        <!-- PESTAÑA 3: CONTACTOS SOS -->
+        <section id="sos-tab" class="glass-card tab-content">
+            <div class="card-header">
+                <h2><i class="fa-solid fa-phone-volume color-contacto"></i> Red de Emergencia SOS</h2>
+                <p>Presione llamar para conectar automáticamente con ellos.</p>
+            </div>
+
+            <!-- Formulario para agregar nuevos contactos -->
+            <form id="form-contacto" class="glass-form">
+                <div class="input-row">
+                    <div class="input-box">
+                        <label>Nombre del Contacto</label>
+                        <input type="text" id="contacto_nombre" placeholder="Hijo, Doctor, Policía..." required>
+                    </div>
+                    <div class="input-box">
+                        <label>Relación / Cargo</label>
+                        <input type="text" id="contacto_parentesco" placeholder="Ej. Familiar" required>
+                    </div>
+                    <div class="input-box">
+                        <label>Número Celular / Tel</label>
+                        <input type="tel" id="contacto_telefono" placeholder="+54 9 11..." required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-secondary">Añadir a la Red S.O.S</button>
+            </form>
+
+            <div id="sos-alerta" class="sos-alerta-toast">Guardando registro...</div>
+
+            <div class="contact-grid" id="grid-contactos">
+                <!-- Javascript inyecta tarjetas dinámicas con botón de llamada (tel:) -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Contenedor para Alertas TTS (Dinámicas y Múltiples) -->
+    <div id="tts-modal" class="tts-modal-overlay">
+        <!-- Las alertas se inyectarán aquí dinámicamente como .tts-alert-card -->
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

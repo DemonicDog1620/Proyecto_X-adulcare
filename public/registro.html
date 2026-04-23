@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AdultCare Elite - Crear Cuenta</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="login-body">
+
+  <div class="background-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="login-glass">
+    <i class="fa-solid fa-user-plus" style="font-size: 3rem; color: var(--accent); margin-bottom: 10px;"></i>
+    <h1 style="color:var(--text-dark); margin-bottom:5px; font-size: 2.2rem;">Nueva Cuenta</h1>
+    <p style="color:var(--text-muted); margin-bottom:30px; font-weight:500;">Cree un nuevo perfil independiente</p>
+
+    <form id="registro-form" style="margin-bottom:20px;">
+      <div class="input-box" style="margin-bottom:15px; text-align:left;">
+        <label>Nombre de Usuario</label>
+        <input type="text" id="usuario" placeholder="Ej. marialopez" autocomplete="off" required>
+      </div>
+      <div class="input-box" style="margin-bottom:25px; text-align:left;">
+        <label>Contraseña</label>
+        <input type="password" id="contraseña" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn-primary btn-auth-emerald">Crear Cuenta ahora</button>
+      <button type="button" class="btn-primary btn-auth-outline-blue" onclick="window.location.href='login.html'" style="margin-top:15px;">Volver a Ingreso</button>
+    </form>
+    
+    <div id="registro-msg" style="font-size: 0.9rem; display: none; margin-bottom: 10px;"></div>
+
+    <script>
+      document.getElementById('registro-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const usu = document.getElementById('usuario').value;
+        const pass = document.getElementById('contraseña').value;
+        const msgEl = document.getElementById('registro-msg');
+
+        try {
+            const res = await fetch('/api/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ usuario: usu, contraseña: pass })
+            });
+            const data = await res.json();
+            
+            if (data.success) {
+                msgEl.style.display = 'block';
+                msgEl.style.color = '#10B981';
+                msgEl.textContent = 'Cuenta creada. Redirigiendo al ingreso...';
+                
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 1500);
+
+            } else {
+                msgEl.style.display = 'block';
+                msgEl.style.color = 'var(--danger)';
+                msgEl.textContent = data.message || 'Error al crear la cuenta.';
+            }
+        } catch (error) {
+            msgEl.style.display = 'block';
+            msgEl.style.color = 'var(--danger)';
+            msgEl.textContent = 'Error de conexión.';
+        }
+      });
+    </script>
+  </div>
+
+</body>
+
+</html>
