@@ -109,22 +109,86 @@ const requireArduinoKey = (req, res, next) => {
     next();
 };
 
+// ==========================================
+// 🗄️ CREAR Y VERIFICAR TABLAS DE MYSQL
+// ==========================================
+
 (async () => {
+    let connection;
+
     try {
-        const connection = await pool.getConnection();
+        connection = await pool.getConnection();
+
         const queries = [
-            "ALTER TABLE datos_medicamentos ADD COLUMN IF NOT EXISTS dias_restantes INT DEFAULT 1 AFTER especificaciones",
-            "ALTER TABLE datos_medicamentos ADD COLUMN IF NOT EXISTS usuario VARCHAR(50) DEFAULT 'abuelo123'",
-            "ALTER TABLE agenda_medica ADD COLUMN IF NOT EXISTS usuario VARCHAR(50) DEFAULT 'abuelo123'",
-            "ALTER TABLE registro_llamadas ADD COLUMN IF NOT EXISTS usuario VARCHAR(50) DEFAULT 'abuelo123'"
+            `CREATE TABLE IF NOT EXISTS inicio_sesion (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                usuario VARCHAR(50) NOT NULL UNIQUE,
+                password VARCHAR(255) NOT NULL,
+                creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+            ) ENGINE=InnoDB
+              DEFAULT CHARSET=utf8mb4
+              COLLATE=utf8mb4_unicode_ci`,
+
+            `CREATE TABLE IF NOT EXISTS datos_medicamentos (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                nombre VARCHAR(100) NOT NULL,
+                dosis VARCHAR(100) NOT NULL,
+                cantidad_restante INT NOT NULL DEFAULT 0,
+                hora VARCHAR(5) NOT NULL,
+                especificaciones VARCHAR(255) DEFAULT '',
+                dias_restantes INT NOT NULL DEFAULT 1,
+                usuario VARCHAR(50) NOT NULL,
+                INDEX idx_medicamentos_usuario (usuario)
+            ) ENGINE=InnoDB
+              DEFAULT CHARSET=utf8mb4
+              COLLATE=utf8mb4_unicode_ci`,
+
+            `CREATE TABLE IF NOT EXISTS agenda_medica (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                doctor VARCHAR(100) NOT NULL,
+                especialidad VARCHAR(100) NOT NULL,
+                fecha_hora DATETIME NOT NULL,
+                lugar VARCHAR(150) NOT NULL,
+                usuario VARCHAR(50) NOT NULL,
+                INDEX idx_agenda_usuario (usuario)
+            ) ENGINE=InnoDB
+              DEFAULT CHARSET=utf8mb4
+              COLLATE=utf8mb4_unicode_ci`,
+
+            `CREATE TABLE IF NOT EXISTS contactos_emergencia (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                nombre VARCHAR(100) NOT NULL,
+                parentesco VARCHAR(100) NOT NULL,
+                telefono VARCHAR(30) NOT NULL
+            ) ENGINE=InnoDB
+              DEFAULT CHARSET=utf8mb4
+              COLLATE=utf8mb4_unicode_ci`,
+
+            `CREATE TABLE IF NOT EXISTS registro_llamadas (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                contacto_llamado VARCHAR(100) NOT NULL,
+                fecha_hora VARCHAR(100) NOT NULL,
+                usuario VARCHAR(50) NOT NULL,
+                INDEX idx_llamadas_usuario (usuario)
+            ) ENGINE=InnoDB
+              DEFAULT CHARSET=utf8mb4
+              COLLATE=utf8mb4_unicode_ci`
         ];
-        for (const q of queries) {
-            try { await connection.query(q); } catch (e) {}
+
+        for (const query of queries) {
+            await connection.query(query);
         }
-        connection.release();
-        console.log('✅ Base de datos verificada.');
+
+        console.log('✅ Tablas de AdultCare creadas y verificadas.');
     } catch (err) {
-        console.error('❌ Error de base de datos:', err.message);
+        console.error(
+            '❌ Error creando o verificando las tablas:',
+            err.message
+        );
+    } finally {
+        if (connection) {
+            connection.release();
+        }
     }
 })();
 
