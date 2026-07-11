@@ -12,6 +12,16 @@ const pool = require('./base_datos');
 const app = express();
 const PORT = process.env.PORT || 3001;
 
+// Estado temporal del Arduino.
+// Posteriormente se guardará en MySQL.
+let arduinoEstado = {
+    deviceId: null,
+    ultimoPing: null,
+    datos: {}
+};
+
+const ARDUINO_TIMEOUT_MS = 90 * 1000;
+
 // 🛡️ CONFIANZA EN EL PROXY DE RAILWAY (Para evitar error de Express Rate Limit)
 app.set('trust proxy', 1);
 
@@ -19,7 +29,7 @@ app.use(helmet({ contentSecurityPolicy: false }));
 
 const limiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 100,
+    max: 600,
     message: "Demasiadas peticiones. Intenta más tarde."
 });
 app.use('/api/', limiter);
@@ -75,6 +85,27 @@ const requireAuth = (req, res, next) => {
     if (!req.session.usuario) {
         return res.status(401).json({ success: false, message: "Sesión expirada" });
     }
+    next();
+};
+
+const requireArduinoKey = (req, res, next) => {
+    const claveConfigurada = process.env.ARDUINO_API_KEY;
+    const claveRecibida = req.get('X-Device-Key');
+
+    if (!claveConfigurada) {
+        return res.status(503).json({
+            success: false,
+            message: "ARDUINO_API_KEY no está configurada en el servidor"
+        });
+    }
+
+    if (!claveRecibida || claveRecibida !== claveConfigurada) {
+        return res.status(401).json({
+            success: false,
+            message: "Dispositivo no autorizado"
+        });
+    }
+
     next();
 };
 
@@ -218,6 +249,63 @@ app.post('/api/sos', requireAuth, async (req, res) => {
     await pool.query("INSERT INTO registro_llamadas (contacto_llamado, fecha_hora, usuario) VALUES (?,?,?)", 
         [req.body.contacto_llamado, now, req.session.usuario]);
     res.json({ success: true });
+});
+
+// ==========================================
+// 🤖 API PARA ARDUINO UNO R4 WIFI
+// ==========================================
+
+// El Arduino enviará un mensaje periódico a esta ruta.
+app.post('/api/arduino/heartbeat', requireArduinoKey, (req, res) => {
+    const body = req.body || {};
+    const deviceId = String(body.deviceId || 'uno-r4-01');
+    const datos = body.datos || {};
+
+    if (!/^[a-zA-Z0-9_-]{1,64}$/.test(deviceId)) {
+        return res.status(400).json({
+            success: false,
+            message: "deviceId inválido"
+        });
+    }
+
+    arduinoEstado = {
+        deviceId,
+        ultimoPing: Date.now(),
+        datos
+    };
+
+    console.log(`✅ Mensaje recibido desde Arduino: ${deviceId}`);
+
+    res.json({
+        success: true,
+        message: "Arduino conectado correctamente",
+        deviceId,
+        fechaServidor: new Date().toISOString()
+    });
+});
+
+// La página consultará esta ruta para saber si el Arduino está conectado.
+app.get('/api/arduino/estado', requireAuth, (req, res) => {
+    if (!arduinoEstado.ultimoPing) {
+        return res.json({
+            configurado: false,
+            online: false,
+            message: "Todavía no se han recibido mensajes del Arduino"
+        });
+    }
+
+    const tiempoTranscurrido = Date.now() - arduinoEstado.ultimoPing;
+    const segundosSinConexion = Math.floor(tiempoTranscurrido / 1000);
+    const online = tiempoTranscurrido <= ARDUINO_TIMEOUT_MS;
+
+    res.json({
+        configurado: true,
+        online,
+        deviceId: arduinoEstado.deviceId,
+        ultimoPing: new Date(arduinoEstado.ultimoPing).toISOString(),
+        segundosSinConexion,
+        datos: arduinoEstado.datos
+    });
 });
 
 app.listen(PORT, '0.0.0.0', () => console.log(`🚀 Servidor listo en puerto ${PORT}`));
