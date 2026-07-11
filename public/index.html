@@ -57,7 +57,30 @@
                     <i class="fa-solid fa-broom"></i> Limpiar Todo
                 </button>
             </div>
+<!-- Estado de conexión del Arduino UNO R4 WiFi -->
+<div id="arduino-status-card"
+     class="arduino-status-card arduino-status-waiting"
+     aria-live="polite">
 
+    <div class="arduino-status-icon">
+        <i class="fa-solid fa-microchip"></i>
+    </div>
+
+    <div class="arduino-status-content">
+        <div class="arduino-status-heading">
+            <h3 id="arduino-status-title">Estado del Arduino</h3>
+
+            <span id="arduino-status-badge"
+                  class="arduino-status-badge">
+                Consultando
+            </span>
+        </div>
+
+        <p id="arduino-status-detail">
+            Verificando la conexión con el dispositivo...
+        </p>
+    </div>
+</div>
             <!-- Aquí se inyectará la línea de tiempo cronológica dinámica -->
             <div class="timeline-container" id="horario-timeline">
                 <p style="text-align:center; color:var(--text-muted)">Cargando sus actividades...</p>

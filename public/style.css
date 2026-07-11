@@ -971,3 +971,138 @@ body {
   border: 2px solid rgba(255, 255, 255, 0.2);
   cursor: default;
 }
+/* =========================================================
+   ESTADO DEL ARDUINO UNO R4 WIFI
+   ========================================================= */
+
+.arduino-status-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 25px;
+  padding: 20px 24px;
+  border-radius: 18px;
+  background: rgba(30, 41, 59, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.3s ease,
+              background 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+.arduino-status-icon {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  font-size: 1.7rem;
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--text-muted);
+  transition: 0.3s ease;
+}
+
+.arduino-status-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.arduino-status-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 6px;
+}
+
+.arduino-status-heading h3 {
+  color: var(--text-dark);
+  font-size: 1.15rem;
+}
+
+.arduino-status-content p {
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.arduino-status-badge {
+  flex-shrink: 0;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(148, 163, 184, 0.15);
+  color: var(--text-muted);
+}
+
+/* Arduino conectado */
+.arduino-status-online {
+  border-color: rgba(16, 185, 129, 0.45);
+  background: rgba(16, 185, 129, 0.08);
+  box-shadow: 0 0 25px rgba(16, 185, 129, 0.08);
+}
+
+.arduino-status-online .arduino-status-icon {
+  color: var(--accent);
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.arduino-status-online .arduino-status-badge {
+  color: #6ee7b7;
+  background: rgba(16, 185, 129, 0.18);
+}
+
+/* Arduino desconectado */
+.arduino-status-offline {
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.07);
+}
+
+.arduino-status-offline .arduino-status-icon {
+  color: var(--danger);
+  background: rgba(239, 68, 68, 0.15);
+}
+
+.arduino-status-offline .arduino-status-badge {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.17);
+}
+
+/* Esperando primer mensaje */
+.arduino-status-waiting {
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.arduino-status-waiting .arduino-status-icon {
+  color: var(--warning);
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.arduino-status-waiting .arduino-status-badge {
+  color: #fcd34d;
+  background: rgba(245, 158, 11, 0.15);
+}
+
+/* Error de servidor */
+.arduino-status-error {
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.arduino-status-error .arduino-status-icon,
+.arduino-status-error .arduino-status-badge {
+  color: var(--danger);
+}
+
+@media (max-width: 650px) {
+  .arduino-status-card {
+    align-items: flex-start;
+    padding: 18px;
+  }
+
+  .arduino-status-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}

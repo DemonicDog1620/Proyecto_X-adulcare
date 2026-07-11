@@ -130,13 +130,117 @@ function inicializarApp() {
             window.speechSynthesis.speak(ut);
         }
     }
+// --- ESTADO DEL ARDUINO ---
+function formatearTiempoArduino(segundos) {
+    const totalSegundos = Number(segundos) || 0;
 
+    if (totalSegundos < 60) {
+        return `${totalSegundos} segundos`;
+    }
+
+    const minutos = Math.floor(totalSegundos / 60);
+
+    if (minutos < 60) {
+        return `${minutos} minuto${minutos === 1 ? '' : 's'}`;
+    }
+
+    const horas = Math.floor(minutos / 60);
+    return `${horas} hora${horas === 1 ? '' : 's'}`;
+}
+
+async function cargarEstadoArduino() {
+    const card = document.getElementById('arduino-status-card');
+    const title = document.getElementById('arduino-status-title');
+    const badge = document.getElementById('arduino-status-badge');
+    const detail = document.getElementById('arduino-status-detail');
+
+    if (!card || !title || !badge || !detail) {
+        return;
+    }
+
+    function cambiarEstado(tipo, titulo, textoBadge, detalle) {
+        card.classList.remove(
+            'arduino-status-online',
+            'arduino-status-offline',
+            'arduino-status-waiting',
+            'arduino-status-error'
+        );
+
+        card.classList.add(`arduino-status-${tipo}`);
+        title.textContent = titulo;
+        badge.textContent = textoBadge;
+        detail.textContent = detalle;
+    }
+
+    try {
+        const response = await fetch('/api/arduino/estado', {
+            cache: 'no-store'
+        });
+
+        if (response.status === 401) {
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(`Error HTTP ${response.status}`);
+        }
+
+        const estado = await response.json();
+
+        if (!estado.configurado) {
+            cambiarEstado(
+                'waiting',
+                'Arduino todavía no configurado',
+                'Esperando',
+                'El servidor aún no ha recibido el primer mensaje del dispositivo.'
+            );
+
+            return;
+        }
+
+        const dispositivo = estado.deviceId || 'Arduino UNO R4 WiFi';
+        const tiempo = formatearTiempoArduino(
+            estado.segundosSinConexion
+        );
+
+        const mensajePrueba = estado.datos?.mensaje
+            ? ` · ${estado.datos.mensaje}`
+            : '';
+
+        if (estado.online) {
+            cambiarEstado(
+                'online',
+                'Arduino conectado',
+                'En línea',
+                `${dispositivo} · último mensaje hace ${tiempo}${mensajePrueba}`
+            );
+        } else {
+            cambiarEstado(
+                'offline',
+                'Arduino desconectado',
+                'Sin conexión',
+                `${dispositivo} · último mensaje hace ${tiempo}`
+            );
+        }
+    } catch (error) {
+        console.error('Error consultando el Arduino:', error);
+
+        cambiarEstado(
+            'error',
+            'Error consultando el Arduino',
+            'Error',
+            'No fue posible obtener el estado desde el servidor.'
+        );
+    }
+}
     // --- CARGA DE DATOS ---
     async function refreshAll() {
         cargarHorario();
         cargarPastillas();
         cargarCitas();
         cargarContactos();
+        cargarEstadoArduino();
     }
 
     async function cargarHorario() {
@@ -292,6 +396,7 @@ function inicializarApp() {
         showToast("Contacto añadido");
     });
 
+    setInterval(cargarEstadoArduino, 15000);
     refreshAll();
 }
 
