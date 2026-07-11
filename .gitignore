@@ -2,3 +2,10 @@ node_modules/
 .env
 .DS_Store
 package-lock.json
+# Secretos del Arduino
+**/arduino_secrets.h
+
+# Variables locales
+.env
+.env.*
+!.env.example
