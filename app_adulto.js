@@ -742,3 +742,4 @@ app.post('/api/arduino/sos', requireArduinoKey, async (req, res) => {
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 Servidor listo en puerto ${PORT}`);
 });
+rn// Forzar nuevo despliegue de Railway
